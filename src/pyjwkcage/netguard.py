@@ -264,7 +264,7 @@ def audit_https_url(url: object) -> Optional[Tuple[str, str]]:
     elif ":" in authority:
         port_text = authority.rsplit(":", 1)[1]
     if port_text is not None:
-        if not port_text.isdigit() or (len(port_text) > 1 and port_text.startswith("0")):
+        if not (port_text.isascii() and port_text.isdigit()) or (len(port_text) > 1 and port_text.startswith("0")):
             return ("INVALID_PORT", "remote key URL port is not canonical")
     host = parts.hostname
     if not host:
