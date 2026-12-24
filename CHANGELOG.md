@@ -1,12 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.1.2 - 2026-12-24
 
 - Security: Ed25519 and Ed448 public keys of small order, or with a non-canonical encoding, are refused. Anyone can forge a signature that verifies under a small-order key.
 - Security: an `oct` key whose `alg` is a list or an object gives a finding and no longer raises `TypeError`. A token header could trigger this through `epk`.
 - `priv`, the private key member of RFC 9964, counts as private material: it is reported in public keys and removed by `strip_private_material`.
 - A `jku` or `x5u` port with digits outside ASCII is refused.
-- The README says what the URL audit and the `x5c` check do not cover.
+- The README says what the URL audit, the `x5c` check and the RSA modulus check do not cover.
 
 ## 1.1.1 - 2026-12-24
 

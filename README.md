@@ -108,7 +108,7 @@ PYTHONPATH=src python3 examples/thumbprint_example.py
 
 ## Threat model boundary
 
-This package is a firewall around key ingestion and key selection. It does not replace a JWS or JWE implementation. It does not fetch `jku` or `x5u`, resolve DNS, pin IP addresses, verify signatures, decrypt content, validate claims, manage key rotation or maintain a trust store. `x5c` is only checked for its shape: it is not compared with the key parameters, so take the key from `n`/`e` or `x`/`y` and never from the certificate. Remote HTTPS validation is offline syntactic and IP-literal policy validation only. A deployment that intentionally uses remote key sets must add resolver pinning, response size limits, caching, TLS validation and issuer allowlisting in a separate audited component.
+This package is a firewall around key ingestion and key selection. It does not replace a JWS or JWE implementation. It does not fetch `jku` or `x5u`, resolve DNS, pin IP addresses, factor RSA moduli (a prime modulus passes, and anyone can sign for it), verify signatures, decrypt content, validate claims, manage key rotation or maintain a trust store. `x5c` is only checked for its shape: it is not compared with the key parameters, so take the key from `n`/`e` or `x`/`y` and never from the certificate. Remote HTTPS validation is offline syntactic and IP-literal policy validation only. A deployment that intentionally uses remote key sets must add resolver pinning, response size limits, caching, TLS validation and issuer allowlisting in a separate audited component.
 
 ## Development
 
