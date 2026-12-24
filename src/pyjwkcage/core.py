@@ -301,6 +301,17 @@ def _validate_ec(obj: Mapping[str, Any]) -> List[Finding]:
     return findings
 
 
+# Field prime and the y coordinates of all points of small order. A signature
+# under such a key can be forged without any private key.
+_ED25519_PRIME = 2**255 - 19
+_ED25519_Y8 = 0x05FC536D880238B13933C6D305ACDFD5F098EFF289F4C345B027B2C28F95E826
+_ED448_PRIME = 2**448 - 2**224 - 1
+_OKP_WEAK_POINTS = {
+    "Ed25519": (_ED25519_PRIME, (0, 1, _ED25519_PRIME - 1, _ED25519_Y8, _ED25519_PRIME - _ED25519_Y8)),
+    "Ed448": (_ED448_PRIME, (0, 1, _ED448_PRIME - 1)),
+}
+
+
 def _validate_okp(obj: Mapping[str, Any]) -> List[Finding]:
     curve_name = obj.get("crv")
     if not isinstance(curve_name, str) or curve_name not in OKP_CURVE_SIZES:
@@ -311,6 +322,10 @@ def _validate_okp(obj: Mapping[str, Any]) -> List[Finding]:
         return [_error_to_finding(exc)]
     if len(x_bytes) != OKP_CURVE_SIZES[curve_name]:
         return [_finding(KEY_PARAMETER_INVALID, "OKP public key has the wrong encoding length", "x")]
+    prime, small_order = _OKP_WEAK_POINTS[curve_name]
+    y = int.from_bytes(x_bytes, "little") & ((1 << (8 * len(x_bytes) - 1)) - 1)
+    if y >= prime or y in small_order:
+        return [_finding(KEY_PARAMETER_INVALID, "OKP public key is not canonical or has small order", "x")]
     return []
 
 
