@@ -338,7 +338,7 @@ def _validate_oct(obj: Mapping[str, Any]) -> List[Finding]:
     if len(key) < 32:
         findings.append(_finding(KEY_SIZE_WEAK, "HMAC key material is below 256 bits", "k"))
     algorithm = obj.get("alg")
-    required = {"HS256": 32, "HS384": 48, "HS512": 64}.get(algorithm)
+    required = {"HS256": 32, "HS384": 48, "HS512": 64}.get(algorithm) if isinstance(algorithm, str) else None
     if required is not None and len(key) < required:
         findings.append(_finding(KEY_SIZE_WEAK, "HMAC key material is too short for its declared algorithm", "k"))
     return findings
