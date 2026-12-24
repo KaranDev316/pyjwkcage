@@ -43,7 +43,7 @@ from .jsonutil import compact_json, deep_copy_json, parse_json_object, validate_
 from .model import AuditReport, Finding, make_report
 from .netguard import audit_https_url
 
-PRIVATE_FIELDS = frozenset({"d", "p", "q", "dp", "dq", "qi", "k", "oth"})
+PRIVATE_FIELDS = frozenset({"d", "p", "q", "dp", "dq", "qi", "k", "oth", "priv"})
 RSA_PRIVATE_FIELDS = frozenset({"d", "p", "q", "dp", "dq", "qi", "oth"})
 
 HMAC_ALGORITHMS = frozenset({"HS256", "HS384", "HS512"})
