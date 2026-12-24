@@ -10,12 +10,12 @@ The library is standard library only. It performs no network access and no crypt
 - HMAC versus asymmetric key confusion, including `HS256` tokens pointed at RSA, EC or OKP keys.
 - RSA moduli below 2048 bits, oversized moduli, malformed modulus or exponent encodings, even exponents and public exponents below 65537.
 - Unknown or unapproved EC curves, wrong coordinate sizes, out-of-range coordinates and points that are not on P-256, P-384 or P-521.
-- EdDSA keys outside Ed25519 and Ed448.
-- Private or symmetric material (`d`, `p`, `q`, `dp`, `dq`, `qi`, `k` and `oth`) in public key sets.
+- EdDSA keys outside Ed25519 and Ed448, and Ed25519 or Ed448 public keys of small order or with a non-canonical encoding. Anyone can forge signatures under a small-order key.
+- Private or symmetric material (`d`, `p`, `q`, `dp`, `dq`, `qi`, `k`, `oth` and `priv`) in public key sets.
 - Duplicate key identifiers, case-colliding key identifiers and duplicated public keys in one key set.
 - `kid` path traversal, separators, SQL-injection metacharacters, ASCII control bytes, NUL, CRLF, whitespace and invisible Unicode formatting characters. A `kid` with the shape of a base64url thumbprint (27, 43, 64 or 86 characters, bare or as an RFC 9278 URI) may contain `--`, which a random value can hold by chance.
 - Inline `jwk` or `x5c` key material in token headers.
-- Token-controlled `jku` and `x5u` remote key references by default. If explicitly enabled for a constrained deployment, only canonical HTTPS URLs on public hosts pass the offline audit.
+- Token-controlled `jku` and `x5u` remote key references by default. If explicitly enabled for a constrained deployment, only HTTPS URLs on public hosts and port 443, without credentials or a fragment, pass the offline audit.
 - Weak, unknown or mismatched `use`, `key_ops`, `alg`, `enc`, `crit` and compression header parameters.
 - Duplicate JSON member names, noncanonical base64url, oversized documents, deep nesting, non-finite numbers, unpaired surrogates and parser differentials.
 
@@ -68,11 +68,11 @@ Audits one key and returns an `AuditReport`. The report contains stable machine 
 
 ### `audit_jwks(jwks, public=True, max_keys=100)`
 
-Audits a complete key set, including per-key policy, duplicate key identifiers, case-colliding identifiers and duplicate public keys. A set may hold both signature and encryption keys; `select_verification_key` only ever picks a signature key.
+Audits a complete key set, including per-key policy, duplicate key identifiers, case-colliding identifiers and duplicate public keys. A set may hold both signature and encryption keys; `select_verification_key` only ever picks a signature key. Encryption keys go through the same type and curve checks, so a set with an X25519 key is reported.
 
 ### `audit_jwt_header(header, allow_remote_key_urls=False)`
 
-Audits a JWS or JWE protected header. Inline key material is always rejected. Token-controlled remote key references are rejected unless explicitly enabled, and even then they must be syntactically canonical HTTPS URLs on public hosts. The library still never fetches them.
+Audits a JWS or JWE protected header. Inline key material is always rejected. Token-controlled remote key references are rejected unless explicitly enabled, and even then they must be HTTPS URLs on public hosts and port 443. The URL is not rewritten: upper case hosts, a trailing dot and `/../` in the path pass, so compare against an allowlist after your own normalization. The library still never fetches them.
 
 ### `select_verification_key(jwks, header, allowed_algs, require_kid=True)`
 
@@ -80,7 +80,7 @@ Selects exactly one verification key after strict header and key-set validation.
 
 ### `strip_private_material(jwk)`
 
-Returns a recursive copy with `d`, `p`, `q`, `dp`, `dq`, `qi`, `k` and `oth` removed. For HMAC verification, callers normally need `k`; use this function only when producing a public representation.
+Returns a recursive copy with `d`, `p`, `q`, `dp`, `dq`, `qi`, `k`, `oth` and `priv` removed. For HMAC verification, callers normally need `k`; use this function only when producing a public representation.
 
 ### `compute_jwk_thumbprint(jwk)`
 
@@ -108,7 +108,7 @@ PYTHONPATH=src python3 examples/thumbprint_example.py
 
 ## Threat model boundary
 
-This package is a firewall around key ingestion and key selection. It does not replace a JWS or JWE implementation. It does not fetch `jku` or `x5u`, resolve DNS, pin IP addresses, verify signatures, decrypt content, validate claims, manage key rotation or maintain a trust store. Remote HTTPS validation is offline syntactic and IP-literal policy validation only. A deployment that intentionally uses remote key sets must add resolver pinning, response size limits, caching, TLS validation and issuer allowlisting in a separate audited component.
+This package is a firewall around key ingestion and key selection. It does not replace a JWS or JWE implementation. It does not fetch `jku` or `x5u`, resolve DNS, pin IP addresses, verify signatures, decrypt content, validate claims, manage key rotation or maintain a trust store. `x5c` is only checked for its shape: it is not compared with the key parameters, so take the key from `n`/`e` or `x`/`y` and never from the certificate. Remote HTTPS validation is offline syntactic and IP-literal policy validation only. A deployment that intentionally uses remote key sets must add resolver pinning, response size limits, caching, TLS validation and issuer allowlisting in a separate audited component.
 
 ## Development
 
